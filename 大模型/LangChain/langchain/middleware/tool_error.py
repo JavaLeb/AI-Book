@@ -1,7 +1,7 @@
 from langchain_core.tools import tool
 from model_identifiers import llama3dot2_3b_identifier
 from langchain.agents import create_agent
-from langchain.agents.middleware import ToolErrorMiddleware, ToolRetryMiddleware, ToolCallRequest
+from langchain.agents.middleware import ToolErrorMiddleware, ToolCallRequest
 import asyncio
 
 
@@ -60,13 +60,6 @@ agent = create_agent(
     ],
 )
 
-# Async-only: pass aon_error alone (do not pass on_error)
-async_agent = create_agent(
-    model=llama3dot2_3b_identifier,
-    tools=[api_tool],
-    middleware=[ToolErrorMiddleware(aon_error=aon_error)],
-)
-
 
 # ---------- 5. 运行演示 ----------
 def run_sync_demo():
@@ -76,6 +69,14 @@ def run_sync_demo():
     )
     for msg in response["messages"]:
         msg.pretty_print()
+
+
+# Async-only: pass aon_error alone (do not pass on_error)
+async_agent = create_agent(
+    model=llama3dot2_3b_identifier,
+    tools=[api_tool],
+    middleware=[ToolErrorMiddleware(aon_error=aon_error)],
+)
 
 
 async def run_async_demo():
@@ -89,4 +90,4 @@ async def run_async_demo():
 
 if __name__ == "__main__":
     run_sync_demo()
-    # asyncio.run(run_async_demo())
+    asyncio.run(run_async_demo())
