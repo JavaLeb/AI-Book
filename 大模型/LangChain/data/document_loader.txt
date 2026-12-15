@@ -1,3 +1,0 @@
-id|name|age|
-1|zhangsan|12
-2|lisi|34
