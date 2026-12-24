@@ -1,0 +1,31 @@
+services:
+  web:
+    build:
+      context: ./frontend
+      args:
+        # 浏览器要访问的后端地址，必须是用户浏览器能解析的地址，
+        # 不能写 http://api:8000 这种容器内网名。
+        NEXT_PUBLIC_LANGGRAPH_API_URL: ${NEXT_PUBLIC_LANGGRAPH_API_URL:-http://localhost:8123}
+    image: travel-agent-web:latest
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # 后端二选一：
+  # A) 云端托管（推荐）：不在这里写，直接把 NEXT_PUBLIC_LANGGRAPH_API_URL 指向 LangSmith 部署地址。
+  # B) 自托管：在 backend/ 目录执行 `langgraph build -t travel-agent-api .`
+  #    然后取消下面的注释。镜像默认监听容器内 8000 端口。
+  #
+  # api:
+  #   image: travel-agent-api:latest
+  #   ports:
+  #     - "8123:8000"
+  #   environment:
+  #     OPENAI_API_KEY: ${OPENAI_API_KEY}
+  #     AGENT_MODEL: ${AGENT_MODEL:-openai:gpt-4.1}
+  #   restart: unless-stopped
